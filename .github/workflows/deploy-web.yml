@@ -1,0 +1,51 @@
+# Publica la versión web en GitHub Pages cada vez que se sube algo a main.
+# La URL y la publishable key de Supabase van aquí en claro a propósito: son públicas por diseño
+# (terminan dentro del JavaScript de la página publicada). La seguridad real está en las políticas RLS.
+# NUNCA pongas aquí la secret key (sb_secret_...) ni la service_role.
+name: Publicar web
+env:
+  SUPABASE_URL: https://owwmztfmbrhwytqpasmn.supabase.co
+  SUPABASE_KEY: sb_publishable_ndPPeXaOMTZ7xoqv1wv2GQ_9KnJC-Cb
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build:web
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ env.SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_KEY: ${{ env.SUPABASE_KEY }}
+          EXPO_BASE_URL: /${{ github.event.repository.name }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

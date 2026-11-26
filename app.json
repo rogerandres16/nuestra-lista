@@ -1,0 +1,53 @@
+{
+  "expo": {
+    "name": "Nuestra lista",
+    "slug": "lista-deseos",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./public/icons/icon-1024.png",
+    "scheme": "listadeseos",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#F3F3F0",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./public/favicon.png",
+      "name": "Nuestra lista",
+      "shortName": "Nuestra lista",
+      "themeColor": "#F3F3F0",
+      "backgroundColor": "#F3F3F0",
+      "display": "standalone"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F3F3F0",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 76
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Para que puedas agregar fotos a tus deseos."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

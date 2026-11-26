@@ -1,0 +1,21 @@
+# El plan gratis de Supabase pausa el proyecto tras 7 días sin actividad.
+# Esto hace una consulta mínima cada 3 días para mantenerlo despierto.
+# Usa la función public.ping() (supabase/migrations/004_ping.sql) con la publishable key, que es pública.
+name: Supabase keep-alive
+env:
+  SUPABASE_URL: https://owwmztfmbrhwytqpasmn.supabase.co
+  SUPABASE_KEY: sb_publishable_ndPPeXaOMTZ7xoqv1wv2GQ_9KnJC-Cb
+
+on:
+  schedule:
+    - cron: '17 14 */3 * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping
+        run: |
+          curl -sf -X POST "${{ env.SUPABASE_URL }}/rest/v1/rpc/ping" \
+            -H "apikey: ${{ env.SUPABASE_KEY }}" \
+            -H "Content-Type: application/json" > /dev/null
