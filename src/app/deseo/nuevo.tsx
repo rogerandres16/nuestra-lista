@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { ArrowLeft, ImagePlus } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
@@ -13,7 +13,7 @@ import { TextField } from '@/components/TextField';
 import { WishImage } from '@/components/WishImage';
 import { useSession } from '@/features/auth/AuthProvider';
 import { useCreateWish, useUpdateWish, useWish } from '@/features/wishes/queries';
-import type { WishCategory } from '@/lib/database.types';
+import type { Wish, WishCategory } from '@/lib/database.types';
 import { errorMessage, notify } from '@/lib/dialog';
 import { formatCOP, normalizeUrl, parseCOP } from '@/lib/format';
 import { deleteImage, pickImage, uploadImage } from '@/lib/images';
@@ -22,30 +22,32 @@ import { colors, radius } from '@/theme/tokens';
 /** Crear deseo, o editarlo si llega ?id=... */
 export default function NuevoDeseo() {
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const editing = !!id;
-  const { userId, space } = useSession();
   const existing = useWish(id);
+
+  // Al editar, el formulario espera a que cargue el deseo y arranca con sus valores.
+  if (id && !existing.data) {
+    return (
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bgCanvas }}>
+        <ActivityIndicator color={colors.brand900} />
+      </View>
+    );
+  }
+  return <WishForm key={existing.data?.id ?? 'nuevo'} existing={existing.data ?? null} />;
+}
+
+function WishForm({ existing: w }: { existing: Wish | null }) {
+  const editing = !!w;
+  const { userId, space } = useSession();
   const create = useCreateWish();
   const update = useUpdateWish();
 
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [category, setCategory] = useState<WishCategory>('importante');
-  const [price, setPrice] = useState('');
-  const [url, setUrl] = useState('');
+  const [title, setTitle] = useState(w?.title ?? '');
+  const [description, setDescription] = useState(w?.description ?? '');
+  const [category, setCategory] = useState<WishCategory>(w?.category ?? 'importante');
+  const [price, setPrice] = useState(w?.price_estimate != null ? formatCOP(w.price_estimate) : '');
+  const [url, setUrl] = useState(w?.url ?? '');
   const [localImage, setLocalImage] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-
-  // Al editar, llenar el formulario una sola vez con lo guardado.
-  const w = existing.data;
-  useEffect(() => {
-    if (!w) return;
-    setTitle(w.title);
-    setDescription(w.description ?? '');
-    setCategory(w.category);
-    setPrice(w.price_estimate != null ? formatCOP(w.price_estimate) : '');
-    setUrl(w.url ?? '');
-  }, [w]);
 
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
